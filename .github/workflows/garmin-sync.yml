@@ -1,0 +1,48 @@
+
+name: Garmin Connection Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-garmin:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Garmin client
+        run: pip install garmin-connect-personal-api-python
+
+      - name: Test Garmin connection
+        env:
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          from garmin_personal_api import (
+              PersonalApiAuthenticator,
+              GarminPersonalApiClient
+          )
+
+          try:
+              key = os.environ["GARMIN_PERSONAL_API_KEY"]
+
+              with PersonalApiAuthenticator() as auth:
+                  token = auth.obtain_token(key)
+
+              with GarminPersonalApiClient(token.access_token) as client:
+                  client.get_user_profile_settings()
+
+              print("SUCCESS: Garmin authentication and data access verified.")
+
+          except Exception as error:
+              print("Garmin connection failed:", type(error).__name__)
+              raise SystemExit(1)
+          PY
