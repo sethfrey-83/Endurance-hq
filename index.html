@@ -11,28 +11,34 @@ body{margin:0;background:#0b1220;color:#edf2f7;font-family:Arial,sans-serif}
 header{padding:22px 18px;background:#111c2e;border-bottom:1px solid #26364d}
 .brand{font-size:23px;font-weight:800;letter-spacing:1px}
 .brand span{color:#38bdf8}
-.sub{font-size:12px;color:#94a3b8;margin-top:6px}
+.sub,.muted{color:#94a3b8;font-size:12px}
+.sub{margin-top:6px}
 main{max-width:850px;margin:auto;padding:18px}
 h2{font-size:18px;margin:24px 0 12px}
 h3{font-size:14px;color:#a8b8cc;margin:0 0 10px}
+p{line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .card{background:#152238;border:1px solid #26364d;border-radius:13px;padding:15px}
 .big{font-size:27px;font-weight:bold;margin:8px 0}
-.muted{color:#94a3b8;font-size:12px}
 .blue{color:#38bdf8}
 .green{color:#4ade80}
 .orange{color:#fb923c}
-.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}
-button{background:#1d3049;color:#dbeafe;border:0;padding:11px 15px;border-radius:9px;font-weight:bold;cursor:pointer}
+.purple{color:#a78bfa}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:18px 0;padding-bottom:5px}
+button{background:#1d3049;color:#dbeafe;border:0;padding:11px 15px;border-radius:9px;font-weight:bold;cursor:pointer;white-space:nowrap}
 button.active{background:#0284c7;color:white}
 .panel{display:none}
 .panel.active{display:block}
 .bar{height:9px;background:#26364d;border-radius:10px;margin:12px 0;overflow:hidden}
 .fill{height:100%;background:#38bdf8;border-radius:10px}
 .goal{margin:16px 0}
-.goalrow{display:flex;justify-content:space-between;font-size:13px}
-.activity{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #26364d;font-size:13px}
+.goalrow{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.activity{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #26364d;font-size:13px}
 .coach{border-left:3px solid #38bdf8}
+.workout{margin:10px 0;padding:12px;background:#1d3049;border-radius:9px}
+.workout b{display:block;margin-bottom:5px}
+.action{background:#0284c7;margin-top:12px;width:100%}
+select{background:#1d3049;color:white;border:1px solid #40536b;padding:12px;border-radius:9px;width:100%;margin:8px 0}
 footer{text-align:center;color:#64748b;font-size:11px;padding:30px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
@@ -42,6 +48,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:30px}
  <div class="brand">ENDURANCE <span>HQ</span></div>
  <div class="sub">YOUR PERSONAL PERFORMANCE COMMAND CENTER</div>
 </header>
+
 <main>
  <h2>Welcome back, Athlete.</h2>
  <div class="muted">Your endurance performance at a glance</div>
@@ -51,51 +58,44 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:30px}
   <button onclick="show('training',this)">Training</button>
   <button onclick="show('goals',this)">Goals</button>
   <button onclick="show('coach',this)">AI Coach</button>
+  <button onclick="show('strength',this)">Strength</button>
  </div>
 
  <section id="overview" class="panel active">
   <h2>Weekly snapshot</h2>
   <div class="grid">
-   <div class="card"><h3>Training time</h3><div class="big">8.5 <small>hrs</small></div><div class="muted">Sample data</div></div>
-   <div class="card"><h3>Activities</h3><div class="big">7</div><div class="muted">This week</div></div>
-   <div class="card"><h3>Running</h3><div class="big blue">22.4</div><div class="muted">Miles</div></div>
-   <div class="card"><h3>Cycling</h3><div class="big green">48</div><div class="muted">Miles</div></div>
+   <div class="card"><h3>Training time</h3><div class="big">--</div><div class="muted">Awaiting Garmin</div></div>
+   <div class="card"><h3>Activities</h3><div class="big">--</div><div class="muted">Awaiting Garmin</div></div>
+   <div class="card"><h3>Running</h3><div class="big blue">--</div><div class="muted">Miles</div></div>
+   <div class="card"><h3>Cycling</h3><div class="big green">--</div><div class="muted">Miles</div></div>
   </div>
-
   <h2>Training distribution</h2>
   <div class="card">
-   <div class="goalrow"><span>Running</span><b>45%</b></div>
-   <div class="bar"><div class="fill" style="width:45%"></div></div>
-   <div class="goalrow"><span>Cycling</span><b>35%</b></div>
-   <div class="bar"><div class="fill" style="width:35%;background:#4ade80"></div></div>
-   <div class="goalrow"><span>Swimming</span><b>20%</b></div>
-   <div class="bar"><div class="fill" style="width:20%;background:#a78bfa"></div></div>
+   <p class="muted">Your activity breakdown will appear here after Garmin integration.</p>
+   <div class="muted">Running · Cycling · Swimming · Strength</div>
   </div>
-
   <h2>Latest activities</h2>
   <div class="card">
-   <div class="activity"><span>🏃 Running</span><b>5.2 miles</b></div>
-   <div class="activity"><span>🚴 Cycling</span><b>22 miles</b></div>
-   <div class="activity"><span>🏊 Swimming</span><b>1,500 m</b></div>
-   <div class="muted" style="margin-top:12px">Illustrative activities – not connected to Garmin yet.</div>
+   <p>Garmin activities will appear here once connected.</p>
+   <div class="muted">No sample activities are presented as real workouts.</div>
   </div>
  </section>
 
  <section id="training" class="panel">
   <h2>Training performance</h2>
   <div class="grid">
-   <div class="card"><h3>Running pace</h3><div class="big blue">8:45</div><div class="muted">Min/mile · Example</div></div>
-   <div class="card"><h3>Swim pace</h3><div class="big">2:00</div><div class="muted">Per 100m · Example</div></div>
-   <div class="card"><h3>Bike speed</h3><div class="big green">19.5</div><div class="muted">MPH · Example</div></div>
-   <div class="card"><h3>Heart rate</h3><div class="big orange">145</div><div class="muted">BPM · Example</div></div>
+   <div class="card"><h3>Running pace</h3><div class="big blue">--</div><div class="muted">Min/mile</div></div>
+   <div class="card"><h3>Swim pace</h3><div class="big purple">--</div><div class="muted">Per 100m</div></div>
+   <div class="card"><h3>Bike speed</h3><div class="big green">--</div><div class="muted">MPH</div></div>
+   <div class="card"><h3>Heart rate</h3><div class="big orange">--</div><div class="muted">BPM</div></div>
   </div>
   <h2>Performance tracking</h2>
   <div class="card">
-   <p class="muted">Future Garmin integration will track:</p>
+   <p>Future Garmin metrics:</p>
    <p>• VO2 max trends</p>
    <p>• Training load and intensity</p>
    <p>• Running efficiency</p>
-   <p>• Cycling power and endurance</p>
+   <p>• Cycling power</p>
    <p>• Swimming distance and pace</p>
    <p>• Recovery and resting heart rate</p>
   </div>
@@ -104,11 +104,10 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:30px}
  <section id="goals" class="panel">
   <h2>Your endurance goals</h2>
   <div class="card">
-   <div class="goal"><div class="goalrow"><b>70.3 Triathlon</b><span class="blue">Completed</span></div><div class="muted">Build on your Ironman 70.3 experience.</div></div>
-   <div class="goal"><div class="goalrow"><b>Marathon performance</b><span>Active</span></div><div class="bar"><div class="fill" style="width:65%"></div></div></div>
-   <div class="goal"><div class="goalrow"><b>Swimming improvement</b><span>Active</span></div><div class="bar"><div class="fill" style="width:40%"></div></div></div>
-   <div class="goal"><div class="goalrow"><b>Overall fitness & longevity</b><span>Active</span></div><div class="bar"><div class="fill" style="width:55%"></div></div></div>
-   <div class="muted">Progress indicators are placeholders until we establish your real baselines.</div>
+   <div class="goal"><div class="goalrow"><b>70.3 Triathlon</b><span class="green">Completed</span></div><div class="muted">Build on your Ironman 70.3 experience.</div></div>
+   <div class="goal"><div class="goalrow"><b>Marathon performance</b><span>Active</span></div><div class="muted">Improve speed and endurance.</div></div>
+   <div class="goal"><div class="goalrow"><b>Swimming improvement</b><span>Active</span></div><div class="muted">Improve technique and efficiency.</div></div>
+   <div class="goal"><div class="goalrow"><b>Overall fitness & longevity</b><span>Active</span></div><div class="muted">Build sustainable fitness.</div></div>
   </div>
  </section>
 
@@ -116,26 +115,118 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:30px}
   <h2>Your AI endurance coach</h2>
   <div class="card coach">
    <h3 class="blue">ENDURANCE HQ INTELLIGENCE</h3>
-   <p>Welcome to your personal coaching center.</p>
-   <p>Once Garmin is connected, your coach will analyze:</p>
+   <p>Your personal endurance coaching center.</p>
+   <p>Future coaching features:</p>
    <ul>
-    <li>Training consistency and progress</li>
-    <li>Fatigue and recovery patterns</li>
-    <li>Running, cycling and swimming performance</li>
-    <li>Training intensity and weekly load</li>
-    <li>Readiness for upcoming events</li>
+    <li>Analyze Garmin training history.</li>
+    <li>Monitor fatigue and recovery.</li>
+    <li>Recommend running, cycling and swimming sessions.</li>
+    <li>Adjust training intensity.</li>
+    <li>Coordinate strength sessions.</li>
    </ul>
-   <p class="muted">AI recommendations will be based on your actual training data, not these sample numbers.</p>
+   <p class="muted">Live AI coaching requires a future secure AI connection.</p>
+  </div>
+ </section>
+
+ <section id="strength" class="panel">
+  <h2>Strength training HQ</h2>
+  <div class="card coach">
+   <h3 class="blue">SMART STRENGTH COACH</h3>
+   <p>Build strength to support endurance performance.</p>
+   <p class="muted">Your sessions should complement your endurance plan, not compete with it.</p>
+  </div>
+
+  <h2>Weekly strength template</h2>
+  <div class="card">
+   <div class="activity"><span>Upper body & core</span><b class="green">30 min</b></div>
+   <div class="activity"><span>Lower body & stability</span><b class="green">35 min</b></div>
+   <div class="activity"><span>Mobility & core</span><b class="green">20 min</b></div>
+   <p class="muted">Provisional sessions. These are not yet automatically scheduled against your Garmin calendar.</p>
+  </div>
+
+  <h2>Generate a workout</h2>
+  <div class="card">
+   <label for="duration">Workout duration</label>
+   <select id="duration">
+    <option value="30">30 minutes</option>
+    <option value="45" selected>45 minutes</option>
+    <option value="60">60 minutes</option>
+   </select>
+   <label for="focus">Workout focus</label>
+   <select id="focus">
+    <option value="full">Full body</option>
+    <option value="upper">Upper body & core</option>
+    <option value="lower">Lower body & stability</option>
+    <option value="core">Core & mobility</option>
+   </select>
+   <button class="action" onclick="generateWorkout()">Generate workout</button>
+   <div id="workoutResult" style="margin-top:15px">
+    <p class="muted">Choose your preferences to generate a workout.</p>
+   </div>
+  </div>
+
+  <h2>Strength philosophy</h2>
+  <div class="card">
+   <p>• Build functional strength.</p>
+   <p>• Protect running and cycling performance.</p>
+   <p>• Improve core stability.</p>
+   <p>• Avoid unnecessary muscle fatigue.</p>
+   <p>• Prioritize recovery.</p>
   </div>
  </section>
 </main>
+
 <footer>ENDURANCE HQ · BUILT FOR PERFORMANCE</footer>
+
 <script>
 function show(id,btn){
  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  btn.classList.add('active');
+}
+
+function generateWorkout(){
+ const focus=document.getElementById('focus').value;
+ const duration=Number(document.getElementById('duration').value);
+ const workouts={
+  full:[
+   ['Goblet squats','2 x 10'],
+   ['Dumbbell rows','3 x 10'],
+   ['Dumbbell chest press','3 x 10'],
+   ['Romanian deadlifts','2 x 10'],
+   ['Plank','3 x 30 seconds']
+  ],
+  upper:[
+   ['Dumbbell chest press','3 x 10'],
+   ['Seated cable rows','3 x 10'],
+   ['Lat pulldown','3 x 10'],
+   ['Shoulder press','2 x 10'],
+   ['Dead bugs','3 x 10']
+  ],
+  lower:[
+   ['Goblet squats','3 x 10'],
+   ['Romanian deadlifts','3 x 10'],
+   ['Reverse lunges','2 x 8 each leg'],
+   ['Glute bridges','2 x 12'],
+   ['Calf raises','2 x 15']
+  ],
+  core:[
+   ['Plank','3 x 30 seconds'],
+   ['Side plank','2 x 30 seconds each'],
+   ['Dead bugs','3 x 10'],
+   ['Bird dogs','2 x 10'],
+   ['Hip mobility','5 minutes']
+  ]
+ };
+ let exercises=workouts[focus];
+ let html='<h3 class="blue">YOUR WORKOUT</h3>';
+ html+='<p class="muted">'+duration+' minute session · Controlled effort</p>';
+ exercises.forEach(e=>{
+  html+='<div class="workout"><b>'+e[0]+'</b><span>'+e[1]+'</span></div>';
+ });
+ html+='<p class="muted">Warm up for 5 minutes. Use manageable weights and stop if form deteriorates. Adjust or skip lower-body work if fatigued from endurance training.</p>';
+ document.getElementById('workoutResult').innerHTML=html;
 }
 </script>
 </body>
