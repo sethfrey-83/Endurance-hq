@@ -1,4 +1,5 @@
-name: Garmin Activity Data Test
+
+name: Garmin Activity Sync
 
 on:
   workflow_dispatch:
@@ -7,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  fetch-activities:
+  sync-activities:
     runs-on: ubuntu-latest
 
     steps:
@@ -19,12 +20,17 @@ jobs:
       - name: Install Garmin client
         run: pip install garmin-connect-personal-api-python
 
-      - name: Retrieve recent activities
+      - name: Retrieve and save Garmin activities
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           python - <<'PY'
           import os
+          import json
+          import urllib.request
+          import urllib.error
           from datetime import date, timedelta
           from garmin_personal_api import (
               PersonalApiAuthenticator,
@@ -34,35 +40,109 @@ jobs:
           start = (date.today() - timedelta(days=30)).isoformat()
           end = date.today().isoformat()
 
-          key = os.environ["GARMIN_PERSONAL_API_KEY"]
-
           with PersonalApiAuthenticator() as auth:
-              token = auth.obtain_token(key)
+              token = auth.obtain_token(
+                  os.environ["GARMIN_PERSONAL_API_KEY"]
+              )
 
           with GarminPersonalApiClient(token.access_token) as client:
-              result = client.search_activities(
+              activities = client.search_activities(
                   start_date=start,
                   end_date=end,
                   limit=50
               )
 
-          print("Garmin activity request successful.")
-          print("Response type:", type(result).__name__)
+          if not isinstance(activities, list):
+              raise ValueError("Unexpected Garmin response format.")
 
-          if isinstance(result, list):
-              print("Activity count:", len(result))
-              if result and isinstance(result[0], dict):
-                  print("Activity fields:", sorted(result[0].keys()))
+          def number(value):
+              try:
+                  return float(value) if value is not None else None
+              except (TypeError, ValueError):
+                  return None
 
-          elif isinstance(result, dict):
-              print("Response fields:", sorted(result.keys()))
-              for name, value in result.items():
-                  if isinstance(value, list):
-                      print("List field:", name)
-                      print("Activity count:", len(value))
-                      if value and isinstance(value[0], dict):
-                          print("Activity fields:", sorted(value[0].keys()))
+          def activity_type(value):
+              if isinstance(value, dict):
+                  return (
+                      value.get("typeKey")
+                      or value.get("type")
+                      or value.get("name")
+                  )
+              return str(value) if value is not None else None
 
-          else:
-              print("Unexpected response structure.")
+          rows = []
+
+          for item in activities:
+              activity_id = item.get("activityId")
+              if activity_id is None:
+                  continue
+
+              start_time = (
+                  item.get("startTimeLocal")
+                  or item.get("beginTimestamp")
+              )
+
+              if isinstance(start_time, (int, float)):
+                  from datetime import datetime, timezone
+                  start_time = datetime.fromtimestamp(
+                      start_time / 1000 if start_time > 100000000000
+                      else start_time,
+                      timezone.utc
+                  ).date().isoformat()
+
+              if isinstance(start_time, str):
+                  start_time = start_time[:10]
+              else:
+                  start_time = None
+
+              rows.append({
+                  "garmin_activity_id": str(activity_id),
+                  "activity_type": activity_type(
+                      item.get("activityType")
+                  ),
+                  "activity_name": item.get("activityName"),
+                  "activity_date": start_time,
+                  "duration_seconds": number(item.get("duration")),
+                  "distance_meters": number(item.get("distance")),
+                  "average_heart_rate": number(item.get("averageHR")),
+                  "max_heart_rate": number(item.get("maxHR")),
+                  "average_speed": number(item.get("averageSpeed")),
+                  "calories": number(item.get("calories"))
+              })
+
+          if not rows:
+              print("No activities to save.")
+              raise SystemExit(0)
+
+          url = (
+              os.environ["SUPABASE_URL"].rstrip("/")
+              + "/rest/v1/garmin_activities"
+              + "?on_conflict=garmin_activity_id"
+          )
+
+          data = json.dumps(rows).encode("utf-8")
+          key = os.environ["SUPABASE_SECRET_KEY"]
+
+          request = urllib.request.Request(
+              url,
+              data=data,
+              method="POST",
+              headers={
+                  "apikey": key,
+                  "Authorization": "Bearer " + key,
+                  "Content-Type": "application/json",
+                  "Prefer": "resolution=merge-duplicates,return=minimal"
+              }
+          )
+
+          try:
+              with urllib.request.urlopen(request) as response:
+                  print("Supabase response:", response.status)
+                  print("Activities sent:", len(rows))
+                  print("Garmin to Supabase sync successful.")
+          except urllib.error.HTTPError as error:
+              print("Supabase returned an error:", error.code)
+              print(error.read().decode("utf-8"))
+              raise
+
           PY
