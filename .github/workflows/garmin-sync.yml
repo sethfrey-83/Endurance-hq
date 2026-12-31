@@ -37,6 +37,8 @@ jobs:
               GarminPersonalApiClient
           )
 
+          USER_ID = "0ca5cbd4-a66b-49f4-b15a-0eec0fae5daf"
+
           start = (date.today() - timedelta(days=30)).isoformat()
           end = date.today().isoformat()
 
@@ -96,6 +98,7 @@ jobs:
                   start_time = None
 
               rows.append({
+                  "user_id": USER_ID,
                   "garmin_activity_id": str(activity_id),
                   "activity_type": activity_type(
                       item.get("activityType")
